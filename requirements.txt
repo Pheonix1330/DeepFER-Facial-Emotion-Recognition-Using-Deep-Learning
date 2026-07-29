@@ -1,0 +1,12 @@
+# Reference list of packages used by DeepFER.
+# Do NOT create a .venv for this project — use your existing myenv
+# (D:\myenv) which already has these installed.
+
+tensorflow>=2.15
+keras>=3.0
+opencv-python>=4.8
+numpy>=1.24
+Pillow>=10.0
+matplotlib>=3.7
+seaborn>=0.13
+scikit-learn>=1.3

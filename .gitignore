@@ -1,0 +1,14 @@
+# Ignore virtual environments (use D:\myenv instead)
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+models/*.keras
+outputs/*.png
+outputs/*.json
+outputs/*.jpg
+!models/.gitkeep
+!outputs/.gitkeep
