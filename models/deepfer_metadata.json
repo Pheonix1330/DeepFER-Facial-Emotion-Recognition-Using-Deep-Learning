@@ -1,0 +1,30 @@
+{
+  "model_type": "cnn",
+  "img_size": [
+    48,
+    48
+  ],
+  "color_mode": "grayscale",
+  "channels": 1,
+  "preprocessing": "rescale",
+  "use_clahe": true,
+  "labels": [
+    "angry",
+    "disgust",
+    "fear",
+    "happy",
+    "neutral",
+    "sad",
+    "surprise"
+  ],
+  "class_counts": [
+    3396,
+    371,
+    3483,
+    6133,
+    4221,
+    4106,
+    2696
+  ],
+  "class_weights_used": true
+}

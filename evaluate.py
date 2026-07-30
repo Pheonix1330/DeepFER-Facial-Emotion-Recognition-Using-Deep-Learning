@@ -11,10 +11,12 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
 import numpy as np
+from sklearn.metrics import classification_report
 from tensorflow.keras.models import load_model
 
 ROOT = Path(__file__).resolve().parent
@@ -34,13 +36,23 @@ from src.utils import (
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Evaluate DeepFER model")
+    parser.add_argument("--model-path", type=str, default=str(config.BEST_MODEL_PATH))
     parser.add_argument(
-        "--model-path",
-        type=str,
-        default=str(config.BEST_MODEL_PATH),
-        help="Path to a .keras model file",
+        "--model",
+        choices=["cnn", "mobilenet"],
+        default=None,
+        help="Overrides the model type stored in models/deepfer_metadata.json",
     )
     return parser.parse_args()
+
+
+def resolve_model_type(override: str | None) -> str:
+    if override:
+        return override
+    if config.METADATA_PATH.exists():
+        with open(config.METADATA_PATH, "r", encoding="utf-8") as f:
+            return json.load(f).get("model_type", config.MODEL_TYPE)
+    return config.MODEL_TYPE
 
 
 def main():
@@ -50,7 +62,6 @@ def main():
 
     model_path = Path(args.model_path)
     if not model_path.exists():
-        # Fall back to final model if best is missing
         if config.FINAL_MODEL_PATH.exists():
             model_path = config.FINAL_MODEL_PATH
         else:
@@ -59,10 +70,11 @@ def main():
                 "Train first with: python train.py"
             )
 
-    print(f"Loading model: {model_path}")
+    model_type = resolve_model_type(args.model)
+    print(f"Loading model: {model_path}  (type: {model_type})")
     model = load_model(model_path)
 
-    _train_gen, _val_gen, test_gen = create_datasets()
+    _train_gen, _val_gen, test_gen = create_datasets(model_type=model_type)
     print("Running predictions on the test set...")
 
     probs = model.predict(test_gen, verbose=1)
@@ -71,16 +83,9 @@ def main():
 
     metrics = evaluate_predictions(y_true, y_pred, labels=config.EMOTION_LABELS)
     print_metrics_summary(metrics)
-
-    # Human-readable report
-    from sklearn.metrics import classification_report
-
     print(
         classification_report(
-            y_true,
-            y_pred,
-            target_names=config.EMOTION_LABELS,
-            zero_division=0,
+            y_true, y_pred, target_names=config.EMOTION_LABELS, zero_division=0
         )
     )
 
